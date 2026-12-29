@@ -552,7 +552,13 @@ export const OtherMajorXigaiHub: React.FC<OtherMajorXigaiHubProps> = ({
                 <div className="flex items-center gap-0.5 rounded-lg bg-indigo-50 p-0.5 text-xs">
                   <button
                     type="button"
-                    onClick={() => setSession({ ...session, mode: 'practice' })}
+                    onClick={() =>
+                      setSession({
+                        ...session,
+                        mode: 'practice',
+                        subtitle: `按章练习模式（共 ${session.questions.length} 题 · 做题即时判分）`,
+                      })
+                    }
                     className={`cursor-pointer rounded-md px-2.5 py-1 font-semibold transition ${
                       session.mode === 'practice'
                         ? 'bg-indigo-700 text-white'
@@ -563,7 +569,13 @@ export const OtherMajorXigaiHub: React.FC<OtherMajorXigaiHubProps> = ({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setSession({ ...session, mode: 'recite' })}
+                    onClick={() =>
+                      setSession({
+                        ...session,
+                        mode: 'recite',
+                        subtitle: `背题速记模式（共 ${session.questions.length} 题 · 直接显示答案、考点与解析）`,
+                      })
+                    }
                     className={`cursor-pointer rounded-md px-2.5 py-1 font-semibold transition ${
                       session.mode === 'recite'
                         ? 'bg-indigo-700 text-white'
@@ -657,7 +669,7 @@ export const OtherMajorXigaiHub: React.FC<OtherMajorXigaiHubProps> = ({
                   >
                     {currentQ.type === 'multi' ? `多选题 · ${currentQ.score}分` : `单选题 · ${currentQ.score}分`}
                   </span>
-                  {currentQ.topic && (
+                  {currentQ.topic && isPracticeRevealed && (
                     <span className="rounded-md bg-amber-50 px-2 py-0.5 font-semibold text-amber-900">
                       考点：{currentQ.topic}
                     </span>
