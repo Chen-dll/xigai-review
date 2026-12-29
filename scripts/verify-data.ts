@@ -2,6 +2,11 @@ import assert from 'node:assert/strict';
 import { ALL_PAPERS, ALL_QUESTIONS, QUESTION_MAP, generateRandomExam, gradeExam, isAnswerCorrect } from '../src/data';
 import { AUDIO_SPRINT_DATA, CHAPTERS, KNOWLEDGE_POINTS } from '../src/data/knowledgeBase';
 import {
+  MERGED_DEDUP_STATS,
+  MERGED_QUESTIONS,
+  isMergedAnswerCorrect,
+} from '../src/data/mergedXigaiData';
+import {
   OTHER_MAJOR_ALL_QUESTIONS,
   OTHER_MAJOR_ALT_QUESTIONS,
   OTHER_MAJOR_CORE_QUESTIONS,
@@ -220,4 +225,30 @@ for (const oq of OTHER_MAJOR_ALL_QUESTIONS) {
   assert.equal(isOtherMajorAnswerCorrect(oq, oq.answer), true, `外专业题库判分异常: ${oq.id}`);
 }
 
-console.log('✅ 全部校验通过！三套题库 100% 隔离达标：本站 380 题（4 套 90 题卷）| 本专业同学库 185 题 | 外专业真题库 547 题。');
+console.log('7. 校验三库融合智能去重独立专区（零误杀、ID 隔离、90 题模考可抽满）...');
+assert.equal(
+  MERGED_DEDUP_STATS.rawTotal,
+  ALL_QUESTIONS.length + PEER_QUESTIONS.length + OTHER_MAJOR_ALL_QUESTIONS.length,
+  '融合原始题量应等于三库之和 (1112)'
+);
+assert.equal(
+  MERGED_DEDUP_STATS.keptTotal + MERGED_DEDUP_STATS.droppedTotal,
+  MERGED_DEDUP_STATS.rawTotal,
+  '保留数 + 去重数应等于原始总数'
+);
+assert.ok(MERGED_DEDUP_STATS.droppedTotal >= 70, `去重数应合理清除重复题，当前: ${MERGED_DEDUP_STATS.droppedTotal}`);
+assert.ok(MERGED_DEDUP_STATS.byType.single >= 40, '融合库单选应足够抽 90 题卷');
+assert.ok(MERGED_DEDUP_STATS.byType.multi >= 10, '融合库多选应足够抽 90 题卷');
+assert.ok(MERGED_DEDUP_STATS.byType.judge >= 40, '融合库判断应足够抽 90 题卷');
+// 确认反向题（公有制 vs 非公有制）未被误合并
+const hasPub = MERGED_QUESTIONS.some((q) => q.origId === 'b-m04');
+const hasNonPub = MERGED_QUESTIONS.some((q) => q.origId === 'f-m19');
+assert.ok(hasPub && hasNonPub, '公有制与非公有制反向多选题绝不可被误去重');
+for (const mqItem of MERGED_QUESTIONS) {
+  assert.ok(mqItem.id.startsWith('mg-'), `融合题 ID 前缀应独立: ${mqItem.id}`);
+  assert.equal(isMergedAnswerCorrect(mqItem, mqItem.answer), true, `融合题判分异常: ${mqItem.id}`);
+}
+
+console.log(
+  `✅ 全部校验通过！四大独立体系 100% 隔离达标：本站 380 题 | 本专业同学库 185 题 | 外专业真题库 547 题 | 三库融合去重库 ${MERGED_DEDUP_STATS.keptTotal} 题（剔除 ${MERGED_DEDUP_STATS.droppedTotal} 道重复，跨库共中 ${MERGED_DEDUP_STATS.multiSourceHitCount} 母题）。`
+);

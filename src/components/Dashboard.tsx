@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { ALL_PAPERS, ALL_QUESTIONS } from '../data';
 import { KNOWLEDGE_POINTS } from '../data/knowledgeBase';
+import { MERGED_DEDUP_STATS } from '../data/mergedXigaiData';
 import {
   OTHER_MAJOR_ALL_QUESTIONS,
   OTHER_MAJOR_ALT_QUESTIONS,
@@ -24,6 +25,7 @@ import { PEER_POINTS, PEER_QUESTIONS } from '../data/peerXigaiData';
 import { TEACHER_PAGE_NOTES } from '../data/teacherNotes';
 import { ExamPaper, StudyStoreState } from '../types/exam';
 import { KnowledgeTab } from './KnowledgeHub';
+import { MergedSubTab } from './MergedXigaiHub';
 import { OtherMajorSubTab } from './OtherMajorXigaiHub';
 import { PeerSubTab } from './PeerXigaiHub';
 import { TeacherSubTab } from './TeacherFocus';
@@ -33,6 +35,7 @@ interface DashboardProps {
   onStartPaper: (paper: ExamPaper, mode: 'exam' | 'practice') => void;
   onStartRandom: (mode: 'exam' | 'practice') => void;
   onGoTeacher: (subTab?: TeacherSubTab) => void;
+  onGoMerged: (subTab?: MergedSubTab) => void;
   onGoPeer: (subTab?: PeerSubTab) => void;
   onGoOtherMajor: (subTab?: OtherMajorSubTab) => void;
   onGoKnowledge: (tab?: KnowledgeTab) => void;
@@ -44,6 +47,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onStartPaper,
   onStartRandom,
   onGoTeacher,
+  onGoMerged,
   onGoPeer,
   onGoOtherMajor,
   onGoKnowledge,
@@ -285,14 +289,53 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </div>
       </section>
 
-      {/* 外部同学整理 · 两大完全独立专区入口（与本站及彼此彻底隔离） */}
-      <section className="space-y-3">
+      {/* 扩展独立题库专区：三库融合去重 + 本专业同学库 + 外专业真题库（全部各自独立存储） */}
+      <section className="space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-bold text-[#1F2329]">
-            扩展独立题库专区（与本站 380 题及彼此完全隔离，互不混杂）
+            扩展独立题库专区（四套体系进度与错题本彻底隔离，绝不混杂）
           </h2>
-          <span className="text-xs text-[#78716C]">各自拥有独立错题本、收藏夹、进度与模拟考试</span>
+          <span className="text-xs text-[#78716C]">任选独立单库或三库去重融合大库</span>
         </div>
+
+        {/* 独立大卡 0：三库融合智能去重（琥珀暖橙） */}
+        <div className="rounded-2xl border border-amber-300 bg-gradient-to-r from-[#FFFBEB] via-[#FEF3C7]/45 to-white p-5 shadow-xs">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                <Flame className="h-3.5 w-3.5" />
+                独立融合专区 · 原始 {MERGED_DEDUP_STATS.rawTotal} 题 → 精准去重 -{MERGED_DEDUP_STATS.droppedTotal} 题
+              </div>
+              <h3 className="text-base font-extrabold text-[#1F2329] sm:text-lg">
+                三库融合 · 零重复大总库（{MERGED_DEDUP_STATS.keptTotal} 题精编 · 含 {MERGED_DEDUP_STATS.multiSourceHitCount} 道跨库共中高频母题）
+              </h3>
+              <p className="text-xs leading-relaxed text-[#57534E]">
+                自动剔除三库间及库内全部重复/换壳雷同题（保留解析最详尽版本，反向题零误杀），整合为 <strong>单选 {MERGED_DEDUP_STATS.byType.single} + 多选 {MERGED_DEDUP_STATS.byType.multi} + 判断 {MERGED_DEDUP_STATS.byType.judge}</strong>，支持三库均衡 90 题全真模考、跨库高频母题突击与透明去重清单。
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-2">
+              <button
+                onClick={() => onGoMerged('browse')}
+                className="cursor-pointer rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-amber-700"
+              >
+                进入三库融合去重库 →
+              </button>
+              <button
+                onClick={() => onGoMerged('exam')}
+                className="cursor-pointer rounded-xl border border-amber-300 bg-white px-3.5 py-2 text-xs font-semibold text-amber-950 transition hover:bg-amber-50"
+              >
+                90题融合全真模考
+              </button>
+              <button
+                onClick={() => onGoMerged('report')}
+                className="cursor-pointer rounded-xl border border-amber-300 bg-white px-3.5 py-2 text-xs font-semibold text-amber-950 transition hover:bg-amber-50"
+              >
+                查看去重明细
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div className="grid gap-4 lg:grid-cols-2">
           {/* 左卡：同专业同学库（翠绿色） */}
           <div className="flex flex-col justify-between rounded-2xl border border-emerald-200 bg-gradient-to-br from-[#F2FBF7] via-[#F7FCF9] to-white p-5 shadow-xs">

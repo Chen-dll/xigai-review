@@ -3,6 +3,7 @@ import {
   BookOpen,
   ClipboardCheck,
   Download,
+  Flame,
   GraduationCap,
   Layers,
   LayoutDashboard,
@@ -12,9 +13,13 @@ import {
   Users,
 } from 'lucide-react';
 import { ALL_PAPERS, generateRandomExam } from './data';
+import { MERGED_DEDUP_STATS } from './data/mergedXigaiData';
+import { OTHER_MAJOR_ALL_QUESTIONS } from './data/otherMajorXigaiData';
+import { PEER_QUESTIONS } from './data/peerXigaiData';
 import { Dashboard } from './components/Dashboard';
 import { ExamWorkspace } from './components/ExamWorkspace';
 import { KnowledgeHub, KnowledgeTab } from './components/KnowledgeHub';
+import { MergedSubTab, MergedXigaiHub } from './components/MergedXigaiHub';
 import { OtherMajorSubTab, OtherMajorXigaiHub } from './components/OtherMajorXigaiHub';
 import { PeerSubTab, PeerXigaiHub } from './components/PeerXigaiHub';
 import { TeacherFocus, TeacherSubTab } from './components/TeacherFocus';
@@ -22,7 +27,8 @@ import { WrongBook } from './components/WrongBook';
 import { useStudyStore } from './hooks/useStudyStore';
 import { ExamPaper } from './types/exam';
 
-type PageTab = 'dashboard' | 'teacher' | 'exam' | 'knowledge' | 'wrong' | 'peer' | 'otherMajor';
+type PageTab = 'dashboard' | 'teacher' | 'exam' | 'knowledge' | 'wrong' | 'ext';
+type ExtZone = 'merged' | 'peer' | 'otherMajor';
 
 export default function App() {
   const {
@@ -43,6 +49,8 @@ export default function App() {
   const [examMode, setExamMode] = useState<'exam' | 'practice'>('exam');
   const [examSessionKey, setExamSessionKey] = useState(1);
   const [teacherSubTab, setTeacherSubTab] = useState<TeacherSubTab>('pages');
+  const [extZone, setExtZone] = useState<ExtZone>('merged');
+  const [mergedSubTab, setMergedSubTab] = useState<MergedSubTab>('browse');
   const [peerSubTab, setPeerSubTab] = useState<PeerSubTab>('practice');
   const [otherMajorSubTab, setOtherMajorSubTab] = useState<OtherMajorSubTab>('home');
   const [knowledgeTab, setKnowledgeTab] = useState<KnowledgeTab>('chapters');
@@ -71,15 +79,24 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const goMerged = (subTab: MergedSubTab = 'browse') => {
+    setExtZone('merged');
+    setMergedSubTab(subTab);
+    setPage('ext');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const goPeer = (subTab: PeerSubTab = 'practice') => {
+    setExtZone('peer');
     setPeerSubTab(subTab);
-    setPage('peer');
+    setPage('ext');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const goOtherMajor = (subTab: OtherMajorSubTab = 'home') => {
+    setExtZone('otherMajor');
     setOtherMajorSubTab(subTab);
-    setPage('otherMajor');
+    setPage('ext');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -112,15 +129,14 @@ export default function App() {
     mobileLabel: string;
     icon: React.ReactNode;
     badge?: number;
-    tone?: 'red' | 'emerald' | 'indigo';
+    tone?: 'red' | 'amber';
   }[] = [
-    { id: 'dashboard', label: '总览', mobileLabel: '总览', icon: <LayoutDashboard className="h-4 w-4" /> },
+    { id: 'dashboard', label: '复习总览', mobileLabel: '总览', icon: <LayoutDashboard className="h-4 w-4" /> },
     { id: 'teacher', label: '老师重点', mobileLabel: '重点', icon: <Mic className="h-4 w-4" />, tone: 'red' },
-    { id: 'exam', label: '考场', mobileLabel: '考场', icon: <ClipboardCheck className="h-4 w-4" /> },
+    { id: 'exam', label: '模拟考场', mobileLabel: '考场', icon: <ClipboardCheck className="h-4 w-4" /> },
     { id: 'knowledge', label: '知识库', mobileLabel: '知识', icon: <BookOpen className="h-4 w-4" /> },
     { id: 'wrong', label: '错题本', mobileLabel: '错题', icon: <Target className="h-4 w-4" />, badge: activeWrongCount },
-    { id: 'peer', label: '本专业库', mobileLabel: '本专', icon: <Users className="h-4 w-4" />, tone: 'emerald' },
-    { id: 'otherMajor', label: '外专业库', mobileLabel: '外专', icon: <Layers className="h-4 w-4" />, tone: 'indigo' },
+    { id: 'ext', label: '扩展题库', mobileLabel: '扩展库', icon: <Layers className="h-4 w-4" />, tone: 'amber' },
   ];
 
   const handleSelectNav = (id: PageTab) => {
@@ -148,15 +164,15 @@ export default function App() {
                 习概期末复习系统
               </div>
               <div className="hidden truncate text-[11px] text-[#78716C] xl:block">
-                {ALL_PAPERS.length} 套90题卷 · 三套独立题库
+                {ALL_PAPERS.length} 套90题卷 · 四大独立专区
               </div>
               <div className="truncate text-[10px] text-[#78716C] md:hidden">
-                1月7日闭卷 · 科目涂 0 · 三库隔离
+                1月7日闭卷 · 科目涂 0 · 四区隔离
               </div>
             </div>
           </button>
 
-          {/* 桌面端顶部 7 栏导航 */}
+          {/* 桌面端顶部 6 栏导航 */}
           <nav className="hidden shrink-0 items-center gap-0.5 rounded-xl bg-[#F3EEE6] p-1 md:flex xl:gap-1">
             {navItems.map((item) => {
               const active = page === item.id;
@@ -164,21 +180,17 @@ export default function App() {
                 <button
                   key={item.id}
                   onClick={() => handleSelectNav(item.id)}
-                  className={`relative inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold transition lg:px-2.5 xl:text-sm ${
+                  className={`relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition lg:px-3 xl:text-sm ${
                     active
                       ? item.tone === 'red'
                         ? 'bg-[#B91C1C] text-white shadow-2xs'
-                        : item.tone === 'emerald'
-                        ? 'bg-emerald-700 text-white shadow-2xs'
-                        : item.tone === 'indigo'
-                        ? 'bg-indigo-700 text-white shadow-2xs'
+                        : item.tone === 'amber'
+                        ? 'bg-amber-600 text-white shadow-2xs'
                         : 'bg-white text-[#1F2329] shadow-2xs'
                       : item.tone === 'red'
                       ? 'text-[#991B1B] hover:bg-[#FEE2E2]/70'
-                      : item.tone === 'emerald'
-                      ? 'text-emerald-800 hover:bg-emerald-100/70'
-                      : item.tone === 'indigo'
-                      ? 'text-indigo-800 hover:bg-indigo-100/70'
+                      : item.tone === 'amber'
+                      ? 'text-amber-900 hover:bg-amber-100/80'
                       : 'text-[#57534E] hover:text-[#1F2329]'
                   }`}
                 >
@@ -235,6 +247,7 @@ export default function App() {
             onStartPaper={startPaper}
             onStartRandom={startRandom}
             onGoTeacher={goTeacher}
+            onGoMerged={goMerged}
             onGoPeer={goPeer}
             onGoOtherMajor={goOtherMajor}
             onGoKnowledge={(t = 'chapters') => {
@@ -314,22 +327,108 @@ export default function App() {
           />
         )}
 
-        {/* 同专业同学整理独立习概专区（翠绿色，独立存储） */}
-        <div className={page === 'peer' ? 'block' : 'hidden'}>
-          <PeerXigaiHub initialSubTab={peerSubTab} />
-        </div>
+        {/* 扩展独立题库容器：三大各自完全独立、互不混杂的扩展专区 */}
+        <div className={page === 'ext' ? 'space-y-4 block' : 'hidden'}>
+          <div className="grid grid-cols-1 gap-2 rounded-2xl border border-[#E7DFD3] bg-white p-2 shadow-xs sm:grid-cols-3">
+            <button
+              type="button"
+              onClick={() => setExtZone('merged')}
+              className={`flex cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-left transition ${
+                extZone === 'merged'
+                  ? 'bg-amber-600 text-white shadow-xs'
+                  : 'bg-[#FAF8F5] text-amber-950 hover:bg-amber-50'
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <Flame className="h-4 w-4 shrink-0" />
+                <div>
+                  <div className="text-xs font-extrabold sm:text-sm">三库融合去重</div>
+                  <div className={`text-[10px] ${extZone === 'merged' ? 'text-amber-100' : 'text-[#78716C]'}`}>
+                    去重 -{MERGED_DEDUP_STATS.droppedTotal} 题 · 独立专区
+                  </div>
+                </div>
+              </div>
+              <span
+                className={`rounded-md px-2 py-0.5 font-mono text-xs font-bold ${
+                  extZone === 'merged' ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-900'
+                }`}
+              >
+                {MERGED_DEDUP_STATS.keptTotal}题
+              </span>
+            </button>
 
-        {/* 外专业同学整理独立习概专区（靛紫色，独立存储，与本站与本专业库彻底隔离） */}
-        <div className={page === 'otherMajor' ? 'block' : 'hidden'}>
-          <OtherMajorXigaiHub initialSubTab={otherMajorSubTab} />
+            <button
+              type="button"
+              onClick={() => setExtZone('peer')}
+              className={`flex cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-left transition ${
+                extZone === 'peer'
+                  ? 'bg-emerald-700 text-white shadow-xs'
+                  : 'bg-[#FAF8F5] text-emerald-950 hover:bg-emerald-50'
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <Users className="h-4 w-4 shrink-0" />
+                <div>
+                  <div className="text-xs font-extrabold sm:text-sm">本专业同学库</div>
+                  <div className={`text-[10px] ${extZone === 'peer' ? 'text-emerald-100' : 'text-[#78716C]'}`}>
+                    79组考点 · 独立专区
+                  </div>
+                </div>
+              </div>
+              <span
+                className={`rounded-md px-2 py-0.5 font-mono text-xs font-bold ${
+                  extZone === 'peer' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-900'
+                }`}
+              >
+                {PEER_QUESTIONS.length}题
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setExtZone('otherMajor')}
+              className={`flex cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-left transition ${
+                extZone === 'otherMajor'
+                  ? 'bg-indigo-700 text-white shadow-xs'
+                  : 'bg-[#FAF8F5] text-indigo-950 hover:bg-indigo-50'
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <Layers className="h-4 w-4 shrink-0" />
+                <div>
+                  <div className="text-xs font-extrabold sm:text-sm">外专业真题库</div>
+                  <div className={`text-[10px] ${extZone === 'otherMajor' ? 'text-indigo-100' : 'text-[#78716C]'}`}>
+                    在线真题384+补163 · 独立
+                  </div>
+                </div>
+              </div>
+              <span
+                className={`rounded-md px-2 py-0.5 font-mono text-xs font-bold ${
+                  extZone === 'otherMajor' ? 'bg-white/20 text-white' : 'bg-indigo-100 text-indigo-900'
+                }`}
+              >
+                {OTHER_MAJOR_ALL_QUESTIONS.length}题
+              </span>
+            </button>
+          </div>
+
+          <div className={extZone === 'merged' ? 'block' : 'hidden'}>
+            <MergedXigaiHub initialSubTab={mergedSubTab} />
+          </div>
+          <div className={extZone === 'peer' ? 'block' : 'hidden'}>
+            <PeerXigaiHub initialSubTab={peerSubTab} />
+          </div>
+          <div className={extZone === 'otherMajor' ? 'block' : 'hidden'}>
+            <OtherMajorXigaiHub initialSubTab={otherMajorSubTab} />
+          </div>
         </div>
       </main>
 
-      {/* 手机端底部固定 7 格原生 TabBar */}
+      {/* 手机端底部固定 6 格原生 TabBar */}
       {page !== 'exam' && (
         <nav
           aria-label="移动端主导航"
-          className="pb-safe fixed inset-x-0 bottom-0 z-40 grid grid-cols-7 border-t border-[#E7DFD3] bg-[#FFFDF9]/95 px-0.5 pt-1.5 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur-md md:hidden"
+          className="pb-safe fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-[#E7DFD3] bg-[#FFFDF9]/95 px-0.5 pt-1.5 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur-md md:hidden"
         >
           {navItems.map((item) => {
             const active = page === item.id;
@@ -341,17 +440,13 @@ export default function App() {
                   active
                     ? item.tone === 'red'
                       ? 'bg-[#FEF2F2] text-[#B91C1C]'
-                      : item.tone === 'emerald'
-                      ? 'bg-emerald-50 text-emerald-700'
-                      : item.tone === 'indigo'
-                      ? 'bg-indigo-50 text-indigo-700'
+                      : item.tone === 'amber'
+                      ? 'bg-amber-50 text-amber-700'
                       : 'text-[#1E3A5F]'
                     : item.tone === 'red'
                     ? 'text-[#991B1B]'
-                    : item.tone === 'emerald'
-                    ? 'text-emerald-800'
-                    : item.tone === 'indigo'
-                    ? 'text-indigo-800'
+                    : item.tone === 'amber'
+                    ? 'text-amber-800'
                     : 'text-[#78716C]'
                 }`}
               >
