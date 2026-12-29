@@ -852,7 +852,7 @@ export const MergedXigaiHub: React.FC<MergedXigaiHubProps> = ({ initialSubTab = 
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="搜索 1,038 题题干/解析..."
+                  placeholder={`搜索 ${MERGED_QUESTIONS.length} 题题干/解析...`}
                   className="w-full rounded-xl border border-[#D6CCC2] bg-[#FAF8F5] py-1.5 pl-9 pr-3 text-xs text-[#1F2329] outline-none focus:border-amber-600"
                 />
               </div>
@@ -878,7 +878,7 @@ export const MergedXigaiHub: React.FC<MergedXigaiHubProps> = ({ initialSubTab = 
                 onChange={(e) => setTypeFilter(e.target.value as 'all' | MergedQuestionType)}
                 className="rounded-xl border border-[#D6CCC2] bg-[#FAF8F5] px-2.5 py-1.5 text-xs font-medium text-[#1F2329]"
               >
-                <option value="all">全部题型（1,038 题）</option>
+                <option value="all">全部题型（{MERGED_QUESTIONS.length} 题）</option>
                 <option value="single">仅单选题（{MERGED_DEDUP_STATS.byType.single} 题）</option>
                 <option value="multi">仅多选题（{MERGED_DEDUP_STATS.byType.multi} 题）</option>
                 <option value="judge">仅判断题（{MERGED_DEDUP_STATS.byType.judge} 题）</option>
