@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    background-color: #FAF8F5;
+    color: #1F2329;
+  }
+}
+
+/* 全面屏底部安全区留白 */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+/* 自定义滚动条，保持清爽学术感 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #D6D0C4;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #B5ADA0;
+}
+
+/* 挖空背诵遮罩样式（支持多行自然折行不断裂） */
+.cloze-hidden {
+  background-color: #EFE5D8;
+  color: transparent;
+  border: 1px dashed rgba(153, 27, 27, 0.5);
+  border-bottom: 2px dashed #B91C1C;
+  border-radius: 4px;
+  padding: 1px 5px;
+  margin: 0 1px;
+  cursor: pointer;
+  user-select: none;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+.cloze-hidden:hover,
+.cloze-hidden:active {
+  background-color: #E5D6C3;
+}
+.cloze-revealed {
+  background-color: #FEF2F2;
+  color: #991B1B;
+  border-bottom: 2px solid #DC2626;
+  border-radius: 4px;
+  padding: 1px 5px;
+  margin: 0 1px;
+  font-weight: 700;
+  cursor: pointer;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+/* 默认阅读模式：核心考点关键词醒目红笔荧光高亮 */
+.kw-highlight {
+  background: linear-gradient(180deg, rgba(254, 226, 226, 0.35) 0%, rgba(254, 202, 202, 0.78) 100%);
+  color: #991B1B;
+  font-weight: 700;
+  padding: 0.5px 4px;
+  margin: 0 1px;
+  border-radius: 4px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  border-bottom: 1.5px solid rgba(220, 38, 38, 0.48);
+}
+
+/* 老师提醒 / 易错陷阱：引号词与关键警示词暖金荧光高亮 */
+.kw-tip {
+  background-color: #FEF08A;
+  color: #9A3412;
+  font-weight: 700;
+  padding: 0 3px;
+  border-radius: 3px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
