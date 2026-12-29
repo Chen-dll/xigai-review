@@ -456,9 +456,9 @@ export const PeerXigaiHub: React.FC<PeerXigaiHubProps> = ({ initialSubTab = 'pra
       <section className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-[#F2FBF7] via-[#F7FCF9] to-white p-5 shadow-xs sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-2">
-            <div className="inline-flex flex-wrap items-center gap-1.5 rounded-full bg-emerald-700 px-3 py-1 text-xs font-bold text-white shadow-2xs">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              <span>独立专区 · 同专业同学整理《习概》题库（与本站 380 题完全隔离不混杂）</span>
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-3 py-1 text-[11px] font-bold text-white shadow-2xs sm:text-xs">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+              <span>独立专区 · 同学整理 185 题（与本站完全隔离）</span>
             </div>
             <h1 className="text-xl font-extrabold tracking-tight text-[#1F2329] sm:text-2xl">
               同学整理 · 习概期末研习专区（185 题 · 79 组标记考点）

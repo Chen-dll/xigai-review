@@ -139,8 +139,8 @@ export default function App() {
               <div className="truncate text-sm font-extrabold tracking-tight text-[#1F2329]">
                 习概期末复习系统
               </div>
-              <div className="hidden text-[11px] text-[#78716C] lg:block">
-                {ALL_PAPERS.length} 套标准 90 题卷（题库 {ALL_QUESTIONS.length} 题）· {KNOWLEDGE_POINTS.length} 考点 · 4段原声+2026补充
+              <div className="hidden truncate text-[11px] text-[#78716C] xl:block">
+                {ALL_PAPERS.length} 套90题全真卷 · 4段原声 + 同学独立专区
               </div>
               <div className="truncate text-[10px] text-[#78716C] md:hidden">
                 1月7日闭卷 · 科目涂 0 · 手机速记刷题
@@ -149,14 +149,14 @@ export default function App() {
           </button>
 
           {/* 桌面端顶部 6 栏导航 */}
-          <nav className="hidden items-center gap-1 rounded-xl bg-[#F3EEE6] p-1 md:flex">
+          <nav className="hidden shrink-0 items-center gap-0.5 rounded-xl bg-[#F3EEE6] p-1 md:flex xl:gap-1">
             {navItems.map((item) => {
               const active = page === item.id;
               return (
                 <button
                   key={item.id}
                   onClick={() => handleSelectNav(item.id)}
-                  className={`relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition lg:px-3 lg:text-sm ${
+                  className={`relative inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold transition lg:gap-1.5 lg:px-2.5 xl:px-3 xl:text-sm ${
                     active
                       ? item.highlight
                         ? 'bg-[#B91C1C] text-white shadow-2xs'
@@ -171,7 +171,7 @@ export default function App() {
                   }`}
                 >
                   {item.icon}
-                  <span>{item.label}</span>
+                  <span className="whitespace-nowrap">{item.label}</span>
                   {item.badge !== undefined && item.badge > 0 && (
                     <span className="rounded-full bg-[#B91C1C] px-1.5 py-0.2 text-[10px] font-bold text-white">
                       {item.badge}
@@ -187,18 +187,18 @@ export default function App() {
             <button
               onClick={exportBackup}
               title="导出学习进度与错题本 JSON"
-              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#E5DDD2] bg-white px-2 py-1.5 text-xs font-medium text-[#57534E] hover:bg-[#FAF8F5] sm:px-2.5"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#E5DDD2] bg-white px-2 py-1.5 text-xs font-medium text-[#57534E] hover:bg-[#FAF8F5] xl:px-2.5"
             >
               <Download className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">导出</span>
+              <span className="hidden xl:inline">导出</span>
             </button>
             <button
               onClick={() => fileInputRef.current?.click()}
               title="导入备份 JSON"
-              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#E5DDD2] bg-white px-2 py-1.5 text-xs font-medium text-[#57534E] hover:bg-[#FAF8F5] sm:px-2.5"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#E5DDD2] bg-white px-2 py-1.5 text-xs font-medium text-[#57534E] hover:bg-[#FAF8F5] xl:px-2.5"
             >
               <Upload className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">导入</span>
+              <span className="hidden xl:inline">导入</span>
             </button>
             <input
               ref={fileInputRef}
