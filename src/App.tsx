@@ -4,24 +4,25 @@ import {
   ClipboardCheck,
   Download,
   GraduationCap,
+  Layers,
   LayoutDashboard,
   Mic,
   Target,
   Upload,
   Users,
 } from 'lucide-react';
-import { ALL_PAPERS, ALL_QUESTIONS, generateRandomExam } from './data';
-import { KNOWLEDGE_POINTS } from './data/knowledgeBase';
+import { ALL_PAPERS, generateRandomExam } from './data';
 import { Dashboard } from './components/Dashboard';
 import { ExamWorkspace } from './components/ExamWorkspace';
 import { KnowledgeHub, KnowledgeTab } from './components/KnowledgeHub';
+import { OtherMajorSubTab, OtherMajorXigaiHub } from './components/OtherMajorXigaiHub';
 import { PeerSubTab, PeerXigaiHub } from './components/PeerXigaiHub';
 import { TeacherFocus, TeacherSubTab } from './components/TeacherFocus';
 import { WrongBook } from './components/WrongBook';
 import { useStudyStore } from './hooks/useStudyStore';
 import { ExamPaper } from './types/exam';
 
-type PageTab = 'dashboard' | 'teacher' | 'exam' | 'knowledge' | 'wrong' | 'peer';
+type PageTab = 'dashboard' | 'teacher' | 'exam' | 'knowledge' | 'wrong' | 'peer' | 'otherMajor';
 
 export default function App() {
   const {
@@ -43,6 +44,7 @@ export default function App() {
   const [examSessionKey, setExamSessionKey] = useState(1);
   const [teacherSubTab, setTeacherSubTab] = useState<TeacherSubTab>('pages');
   const [peerSubTab, setPeerSubTab] = useState<PeerSubTab>('practice');
+  const [otherMajorSubTab, setOtherMajorSubTab] = useState<OtherMajorSubTab>('home');
   const [knowledgeTab, setKnowledgeTab] = useState<KnowledgeTab>('chapters');
   const [focusKpId, setFocusKpId] = useState<number | null>(null);
   const [knowledgeReturnPage, setKnowledgeReturnPage] = useState<'exam' | 'wrong' | null>(null);
@@ -75,6 +77,12 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const goOtherMajor = (subTab: OtherMajorSubTab = 'home') => {
+    setOtherMajorSubTab(subTab);
+    setPage('otherMajor');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const jumpToKnowledge = (kpId: number, fromPage: 'exam' | 'wrong') => {
     setFocusKpId(kpId);
     setKnowledgeTab('chapters');
@@ -104,15 +112,15 @@ export default function App() {
     mobileLabel: string;
     icon: React.ReactNode;
     badge?: number;
-    highlight?: boolean;
-    peerStyle?: boolean;
+    tone?: 'red' | 'emerald' | 'indigo';
   }[] = [
-    { id: 'dashboard', label: '复习总览', mobileLabel: '总览', icon: <LayoutDashboard className="h-4 w-4" /> },
-    { id: 'teacher', label: '老师重点', mobileLabel: '重点', icon: <Mic className="h-4 w-4" />, highlight: true },
-    { id: 'exam', label: '模拟考场', mobileLabel: '考场', icon: <ClipboardCheck className="h-4 w-4" /> },
-    { id: 'knowledge', label: '知识点总库', mobileLabel: '知识', icon: <BookOpen className="h-4 w-4" /> },
+    { id: 'dashboard', label: '总览', mobileLabel: '总览', icon: <LayoutDashboard className="h-4 w-4" /> },
+    { id: 'teacher', label: '老师重点', mobileLabel: '重点', icon: <Mic className="h-4 w-4" />, tone: 'red' },
+    { id: 'exam', label: '考场', mobileLabel: '考场', icon: <ClipboardCheck className="h-4 w-4" /> },
+    { id: 'knowledge', label: '知识库', mobileLabel: '知识', icon: <BookOpen className="h-4 w-4" /> },
     { id: 'wrong', label: '错题本', mobileLabel: '错题', icon: <Target className="h-4 w-4" />, badge: activeWrongCount },
-    { id: 'peer', label: '同学题库', mobileLabel: '同学库', icon: <Users className="h-4 w-4" />, peerStyle: true },
+    { id: 'peer', label: '本专业库', mobileLabel: '本专', icon: <Users className="h-4 w-4" />, tone: 'emerald' },
+    { id: 'otherMajor', label: '外专业库', mobileLabel: '外专', icon: <Layers className="h-4 w-4" />, tone: 'indigo' },
   ];
 
   const handleSelectNav = (id: PageTab) => {
@@ -140,15 +148,15 @@ export default function App() {
                 习概期末复习系统
               </div>
               <div className="hidden truncate text-[11px] text-[#78716C] xl:block">
-                {ALL_PAPERS.length} 套90题全真卷 · 4段原声 + 同学独立专区
+                {ALL_PAPERS.length} 套90题卷 · 三套独立题库
               </div>
               <div className="truncate text-[10px] text-[#78716C] md:hidden">
-                1月7日闭卷 · 科目涂 0 · 手机速记刷题
+                1月7日闭卷 · 科目涂 0 · 三库隔离
               </div>
             </div>
           </button>
 
-          {/* 桌面端顶部 6 栏导航 */}
+          {/* 桌面端顶部 7 栏导航 */}
           <nav className="hidden shrink-0 items-center gap-0.5 rounded-xl bg-[#F3EEE6] p-1 md:flex xl:gap-1">
             {navItems.map((item) => {
               const active = page === item.id;
@@ -156,17 +164,21 @@ export default function App() {
                 <button
                   key={item.id}
                   onClick={() => handleSelectNav(item.id)}
-                  className={`relative inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold transition lg:gap-1.5 lg:px-2.5 xl:px-3 xl:text-sm ${
+                  className={`relative inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold transition lg:px-2.5 xl:text-sm ${
                     active
-                      ? item.highlight
+                      ? item.tone === 'red'
                         ? 'bg-[#B91C1C] text-white shadow-2xs'
-                        : item.peerStyle
+                        : item.tone === 'emerald'
                         ? 'bg-emerald-700 text-white shadow-2xs'
+                        : item.tone === 'indigo'
+                        ? 'bg-indigo-700 text-white shadow-2xs'
                         : 'bg-white text-[#1F2329] shadow-2xs'
-                      : item.highlight
+                      : item.tone === 'red'
                       ? 'text-[#991B1B] hover:bg-[#FEE2E2]/70'
-                      : item.peerStyle
+                      : item.tone === 'emerald'
                       ? 'text-emerald-800 hover:bg-emerald-100/70'
+                      : item.tone === 'indigo'
+                      ? 'text-indigo-800 hover:bg-indigo-100/70'
                       : 'text-[#57534E] hover:text-[#1F2329]'
                   }`}
                 >
@@ -224,6 +236,7 @@ export default function App() {
             onStartRandom={startRandom}
             onGoTeacher={goTeacher}
             onGoPeer={goPeer}
+            onGoOtherMajor={goOtherMajor}
             onGoKnowledge={(t = 'chapters') => {
               setFocusKpId(null);
               setKnowledgeReturnPage(null);
@@ -301,17 +314,22 @@ export default function App() {
           />
         )}
 
-        {/* 同专业同学整理独立习概专区（常驻保活、独立数据与进度存储，与本站 380 题完全隔离） */}
+        {/* 同专业同学整理独立习概专区（翠绿色，独立存储） */}
         <div className={page === 'peer' ? 'block' : 'hidden'}>
           <PeerXigaiHub initialSubTab={peerSubTab} />
         </div>
+
+        {/* 外专业同学整理独立习概专区（靛紫色，独立存储，与本站与本专业库彻底隔离） */}
+        <div className={page === 'otherMajor' ? 'block' : 'hidden'}>
+          <OtherMajorXigaiHub initialSubTab={otherMajorSubTab} />
+        </div>
       </main>
 
-      {/* 手机端底部固定 6 格原生 TabBar */}
+      {/* 手机端底部固定 7 格原生 TabBar */}
       {page !== 'exam' && (
         <nav
           aria-label="移动端主导航"
-          className="pb-safe fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-[#E7DFD3] bg-[#FFFDF9]/95 px-0.5 pt-1.5 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur-md md:hidden"
+          className="pb-safe fixed inset-x-0 bottom-0 z-40 grid grid-cols-7 border-t border-[#E7DFD3] bg-[#FFFDF9]/95 px-0.5 pt-1.5 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur-md md:hidden"
         >
           {navItems.map((item) => {
             const active = page === item.id;
@@ -321,15 +339,19 @@ export default function App() {
                 onClick={() => handleSelectNav(item.id)}
                 className={`relative flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-semibold transition ${
                   active
-                    ? item.highlight
+                    ? item.tone === 'red'
                       ? 'bg-[#FEF2F2] text-[#B91C1C]'
-                      : item.peerStyle
+                      : item.tone === 'emerald'
                       ? 'bg-emerald-50 text-emerald-700'
+                      : item.tone === 'indigo'
+                      ? 'bg-indigo-50 text-indigo-700'
                       : 'text-[#1E3A5F]'
-                    : item.highlight
+                    : item.tone === 'red'
                     ? 'text-[#991B1B]'
-                    : item.peerStyle
+                    : item.tone === 'emerald'
                     ? 'text-emerald-800'
+                    : item.tone === 'indigo'
+                    ? 'text-indigo-800'
                     : 'text-[#78716C]'
                 }`}
               >

@@ -2,6 +2,13 @@ import assert from 'node:assert/strict';
 import { ALL_PAPERS, ALL_QUESTIONS, QUESTION_MAP, generateRandomExam, gradeExam, isAnswerCorrect } from '../src/data';
 import { AUDIO_SPRINT_DATA, CHAPTERS, KNOWLEDGE_POINTS } from '../src/data/knowledgeBase';
 import {
+  OTHER_MAJOR_ALL_QUESTIONS,
+  OTHER_MAJOR_ALT_QUESTIONS,
+  OTHER_MAJOR_CORE_QUESTIONS,
+  OTHER_MAJOR_SECTIONS,
+  isOtherMajorAnswerCorrect,
+} from '../src/data/otherMajorXigaiData';
+import {
   PEER_CHAPTERS,
   PEER_POINT_MAP,
   PEER_POINTS,
@@ -196,4 +203,21 @@ for (const pq of PEER_QUESTIONS) {
   assert.equal(isPeerAnswerCorrect(pq, pq.answer), true, `同学题库判分异常: ${pq.id}`);
 }
 
-console.log('✅ 全部校验通过！本站 4 套标准 90 题卷（380 题 + 56 考点 + 74 条老师重点）与独立同学专区（185 题 + 79 组考点）100% 隔离达标。');
+console.log('6. 校验外专业独立习概真题专区（核心 384 + 补充 163 = 547 题，与前两库三方零重叠隔离）...');
+assert.equal(OTHER_MAJOR_SECTIONS.core.length, 18, '外专业核心题库应有 18 章');
+assert.equal(OTHER_MAJOR_SECTIONS.alt.length, 15, '外专业补充题库应有 15 章');
+assert.equal(OTHER_MAJOR_CORE_QUESTIONS.length, 384, '外专业核心题库应为 384 题');
+assert.equal(OTHER_MAJOR_ALT_QUESTIONS.length, 163, '外专业补充题库应为 163 题');
+assert.equal(OTHER_MAJOR_ALL_QUESTIONS.length, 547, '外专业总题量应为 547 题');
+
+const omSeen = new Set<string>();
+for (const oq of OTHER_MAJOR_ALL_QUESTIONS) {
+  assert.ok(!omSeen.has(oq.id), `外专业题库重复 ID: ${oq.id}`);
+  assert.ok(!QUESTION_MAP[oq.id], `外专业 ID 不得与本站冲突: ${oq.id}`);
+  assert.ok(!peerSeen.has(oq.id), `外专业 ID 不得与本专业同学库冲突: ${oq.id}`);
+  omSeen.add(oq.id);
+  assert.ok(oq.options.length >= 2, `外专业题目选项不足: ${oq.id}`);
+  assert.equal(isOtherMajorAnswerCorrect(oq, oq.answer), true, `外专业题库判分异常: ${oq.id}`);
+}
+
+console.log('✅ 全部校验通过！三套题库 100% 隔离达标：本站 380 题（4 套 90 题卷）| 本专业同学库 185 题 | 外专业真题库 547 题。');

@@ -5,6 +5,7 @@ import {
   BookOpen,
   ClipboardList,
   Flame,
+  Layers,
   Mic,
   ShieldCheck,
   Shuffle,
@@ -14,10 +15,16 @@ import {
 } from 'lucide-react';
 import { ALL_PAPERS, ALL_QUESTIONS } from '../data';
 import { KNOWLEDGE_POINTS } from '../data/knowledgeBase';
+import {
+  OTHER_MAJOR_ALL_QUESTIONS,
+  OTHER_MAJOR_ALT_QUESTIONS,
+  OTHER_MAJOR_CORE_QUESTIONS,
+} from '../data/otherMajorXigaiData';
 import { PEER_POINTS, PEER_QUESTIONS } from '../data/peerXigaiData';
 import { TEACHER_PAGE_NOTES } from '../data/teacherNotes';
 import { ExamPaper, StudyStoreState } from '../types/exam';
 import { KnowledgeTab } from './KnowledgeHub';
+import { OtherMajorSubTab } from './OtherMajorXigaiHub';
 import { PeerSubTab } from './PeerXigaiHub';
 import { TeacherSubTab } from './TeacherFocus';
 
@@ -27,6 +34,7 @@ interface DashboardProps {
   onStartRandom: (mode: 'exam' | 'practice') => void;
   onGoTeacher: (subTab?: TeacherSubTab) => void;
   onGoPeer: (subTab?: PeerSubTab) => void;
+  onGoOtherMajor: (subTab?: OtherMajorSubTab) => void;
   onGoKnowledge: (tab?: KnowledgeTab) => void;
   onGoWrongBook: () => void;
 }
@@ -37,6 +45,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onStartRandom,
   onGoTeacher,
   onGoPeer,
+  onGoOtherMajor,
   onGoKnowledge,
   onGoWrongBook,
 }) => {
@@ -276,41 +285,87 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </div>
       </section>
 
-      {/* 同专业同学整理 · 完全独立习概专区入口 */}
-      <section className="rounded-2xl border border-emerald-200 bg-gradient-to-r from-[#F2FBF7] via-[#F7FCF9] to-white p-5 shadow-xs">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-2.5 py-0.5 text-[11px] font-bold text-white">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              独立专区 · 与本站 380 题 / 错题本 / 进度完全隔离不混杂
+      {/* 外部同学整理 · 两大完全独立专区入口（与本站及彼此彻底隔离） */}
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-bold text-[#1F2329]">
+            扩展独立题库专区（与本站 380 题及彼此完全隔离，互不混杂）
+          </h2>
+          <span className="text-xs text-[#78716C]">各自拥有独立错题本、收藏夹、进度与模拟考试</span>
+        </div>
+        <div className="grid gap-4 lg:grid-cols-2">
+          {/* 左卡：同专业同学库（翠绿色） */}
+          <div className="flex flex-col justify-between rounded-2xl border border-emerald-200 bg-gradient-to-br from-[#F2FBF7] via-[#F7FCF9] to-white p-5 shadow-xs">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                独立专区 1 · 本专业同学库
+              </div>
+              <h3 className="flex items-center gap-2 text-base font-extrabold text-[#1F2329]">
+                <Users className="h-5 w-5 text-emerald-700" />
+                同专业同学整理 · 习概研习专区（{PEER_QUESTIONS.length} 题 · {PEER_POINTS.length} 组考点）
+              </h3>
+              <p className="text-xs leading-relaxed text-[#4B5563]">
+                收录导论至第十四章（79 单选 + 27 多选 + 79 判断 = 185 题），含分类组题、20 题小测、90 题全真模考、1–185 全库顺刷与 79 组考点速查。
+              </p>
             </div>
-            <h2 className="flex items-center gap-2 text-base font-extrabold text-[#1F2329] sm:text-lg">
-              <Users className="h-5 w-5 text-emerald-700" />
-              同专业同学整理 · 习概研习专区（{PEER_QUESTIONS.length} 题 · {PEER_POINTS.length} 组考点）
-            </h2>
-            <p className="text-xs leading-relaxed text-[#4B5563]">
-              完整收纳同学整理网站的习概模块（导论至第十四章：79 单选 + 27 多选 + 79 判断 = 185 题），支持分类组题、20 题小测、90 题全真模考、1–185 全库顺刷、79 组考点速查与独立错题/收藏夹。
-            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                onClick={() => onGoPeer('practice')}
+                className="cursor-pointer rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-800"
+              >
+                进入本专业同学库 →
+              </button>
+              <button
+                onClick={() => onGoPeer('sequential')}
+                className="cursor-pointer rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-50"
+              >
+                顺刷 1–185
+              </button>
+              <button
+                onClick={() => onGoPeer('points')}
+                className="cursor-pointer rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-50"
+              >
+                79 组考点
+              </button>
+            </div>
           </div>
-          <div className="flex shrink-0 flex-wrap gap-2">
-            <button
-              onClick={() => onGoPeer('practice')}
-              className="cursor-pointer rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-800"
-            >
-              进入同学题库刷题 / 模考 →
-            </button>
-            <button
-              onClick={() => onGoPeer('sequential')}
-              className="cursor-pointer rounded-xl border border-emerald-300 bg-white px-3.5 py-2 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-50"
-            >
-              全库顺刷 1–185 题
-            </button>
-            <button
-              onClick={() => onGoPeer('points')}
-              className="cursor-pointer rounded-xl border border-emerald-300 bg-white px-3.5 py-2 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-50"
-            >
-              79 组考点速查
-            </button>
+
+          {/* 右卡：外专业题库（靛紫色） */}
+          <div className="flex flex-col justify-between rounded-2xl border border-indigo-200 bg-gradient-to-br from-[#F3F4FF] via-[#F7F8FF] to-white p-5 shadow-xs">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-700 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                独立专区 2 · 外专业真题库
+              </div>
+              <h3 className="flex items-center gap-2 text-base font-extrabold text-[#1F2329]">
+                <Layers className="h-5 w-5 text-indigo-700" />
+                外专业整理 · 在线测验真题专区（{OTHER_MAJOR_ALL_QUESTIONS.length} 题双题库）
+              </h3>
+              <p className="text-xs leading-relaxed text-[#4B5563]">
+                含<strong>核心题库 {OTHER_MAJOR_CORE_QUESTIONS.length} 题</strong>（全书 18 章在线测验真题，100% 带考点与解析）+ <strong>补充题库 {OTHER_MAJOR_ALT_QUESTIONS.length} 题</strong>（15 章强化），支持按章做题/背题、自由模拟考与笔记。
+              </p>
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                onClick={() => onGoOtherMajor('home')}
+                className="cursor-pointer rounded-xl bg-indigo-700 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-800"
+              >
+                进入外专业真题库 →
+              </button>
+              <button
+                onClick={() => onGoOtherMajor('examConfig')}
+                className="cursor-pointer rounded-xl border border-indigo-300 bg-white px-3 py-2 text-xs font-semibold text-indigo-900 transition hover:bg-indigo-50"
+              >
+                自由配置模拟考
+              </button>
+              <button
+                onClick={() => onGoOtherMajor('stats')}
+                className="cursor-pointer rounded-xl border border-indigo-300 bg-white px-3 py-2 text-xs font-semibold text-indigo-900 transition hover:bg-indigo-50"
+              >
+                分章掌握统计
+              </button>
+            </div>
           </div>
         </div>
       </section>
