@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import { ALL_PAPERS, ALL_QUESTIONS, QUESTION_MAP, generateRandomExam, gradeExam, isAnswerCorrect } from '../src/data';
 import { AUDIO_SPRINT_DATA, CHAPTERS, KNOWLEDGE_POINTS } from '../src/data/knowledgeBase';
+import {
+  PEER_CHAPTERS,
+  PEER_POINT_MAP,
+  PEER_POINTS,
+  PEER_QUESTIONS,
+  isPeerAnswerCorrect,
+} from '../src/data/peerXigaiData';
 import { TEACHER_PAGE_NOTES } from '../src/data/teacherNotes';
 
 const validChapterIds = new Set(CHAPTERS.map((c) => c.id));
@@ -171,4 +178,22 @@ assert.equal(rnd.questions.filter((q) => q.type === 'single').length, 40);
 assert.equal(rnd.questions.filter((q) => q.type === 'multi').length, 10);
 assert.equal(rnd.questions.filter((q) => q.type === 'judge').length, 40);
 
-console.log('✅ 全部校验通过！4 套全真标准 90 题卷（押题 A/B + 扫雷 C/D）+ 20 题拓展池 = 380 题 + 56 核心考点 + 74 条老师逐页重点 100% 达标。');
+console.log('5. 校验同专业同学独立习概专区（185 题 + 79 组考点，与本站 380 题零重叠隔离）...');
+assert.equal(PEER_CHAPTERS.length, 15, '同学题库应有 15 章（导论→第十四章）');
+assert.equal(PEER_POINTS.length, 79, '同学题库应有 79 组标记考点');
+assert.equal(PEER_QUESTIONS.length, 185, '同学题库应有 185 题');
+assert.equal(PEER_QUESTIONS.filter((q) => q.type === 'single').length, 79, '同学题库单选应为 79 题');
+assert.equal(PEER_QUESTIONS.filter((q) => q.type === 'multi').length, 27, '同学题库多选应为 27 题');
+assert.equal(PEER_QUESTIONS.filter((q) => q.type === 'judge').length, 79, '同学题库判断应为 79 题');
+
+const peerSeen = new Set<string>();
+for (const pq of PEER_QUESTIONS) {
+  assert.ok(!peerSeen.has(pq.id), `同学题库重复 ID: ${pq.id}`);
+  assert.ok(!QUESTION_MAP[pq.id], `同学题库 ID 不得与本站题库冲突: ${pq.id}`);
+  peerSeen.add(pq.id);
+  assert.ok(Boolean(PEER_POINT_MAP[pq.pointId]), `同学题库关联考点缺失: ${pq.id} -> ${pq.pointId}`);
+  assert.ok(pq.chapterIndex >= 0 && pq.chapterIndex < PEER_CHAPTERS.length, `同学题库章节越界: ${pq.id}`);
+  assert.equal(isPeerAnswerCorrect(pq, pq.answer), true, `同学题库判分异常: ${pq.id}`);
+}
+
+console.log('✅ 全部校验通过！本站 4 套标准 90 题卷（380 题 + 56 考点 + 74 条老师重点）与独立同学专区（185 题 + 79 组考点）100% 隔离达标。');

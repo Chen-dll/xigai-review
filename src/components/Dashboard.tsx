@@ -6,15 +6,19 @@ import {
   ClipboardList,
   Flame,
   Mic,
+  ShieldCheck,
   Shuffle,
   Sparkles,
   Target,
+  Users,
 } from 'lucide-react';
 import { ALL_PAPERS, ALL_QUESTIONS } from '../data';
 import { KNOWLEDGE_POINTS } from '../data/knowledgeBase';
+import { PEER_POINTS, PEER_QUESTIONS } from '../data/peerXigaiData';
 import { TEACHER_PAGE_NOTES } from '../data/teacherNotes';
 import { ExamPaper, StudyStoreState } from '../types/exam';
 import { KnowledgeTab } from './KnowledgeHub';
+import { PeerSubTab } from './PeerXigaiHub';
 import { TeacherSubTab } from './TeacherFocus';
 
 interface DashboardProps {
@@ -22,6 +26,7 @@ interface DashboardProps {
   onStartPaper: (paper: ExamPaper, mode: 'exam' | 'practice') => void;
   onStartRandom: (mode: 'exam' | 'practice') => void;
   onGoTeacher: (subTab?: TeacherSubTab) => void;
+  onGoPeer: (subTab?: PeerSubTab) => void;
   onGoKnowledge: (tab?: KnowledgeTab) => void;
   onGoWrongBook: () => void;
 }
@@ -31,6 +36,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onStartPaper,
   onStartRandom,
   onGoTeacher,
+  onGoPeer,
   onGoKnowledge,
   onGoWrongBook,
 }) => {
@@ -267,6 +273,45 @@ export const Dashboard: React.FC<DashboardProps> = ({
               </div>
             );
           })}
+        </div>
+      </section>
+
+      {/* 同专业同学整理 · 完全独立习概专区入口 */}
+      <section className="rounded-2xl border border-emerald-200 bg-gradient-to-r from-[#F2FBF7] via-[#F7FCF9] to-white p-5 shadow-xs">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-2.5 py-0.5 text-[11px] font-bold text-white">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              独立专区 · 与本站 380 题 / 错题本 / 进度完全隔离不混杂
+            </div>
+            <h2 className="flex items-center gap-2 text-base font-extrabold text-[#1F2329] sm:text-lg">
+              <Users className="h-5 w-5 text-emerald-700" />
+              同专业同学整理 · 习概研习专区（{PEER_QUESTIONS.length} 题 · {PEER_POINTS.length} 组考点）
+            </h2>
+            <p className="text-xs leading-relaxed text-[#4B5563]">
+              完整收纳同学整理网站的习概模块（导论至第十四章：79 单选 + 27 多选 + 79 判断 = 185 题），支持分类组题、20 题小测、90 题全真模考、1–185 全库顺刷、79 组考点速查与独立错题/收藏夹。
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <button
+              onClick={() => onGoPeer('practice')}
+              className="cursor-pointer rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-800"
+            >
+              进入同学题库刷题 / 模考 →
+            </button>
+            <button
+              onClick={() => onGoPeer('sequential')}
+              className="cursor-pointer rounded-xl border border-emerald-300 bg-white px-3.5 py-2 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-50"
+            >
+              全库顺刷 1–185 题
+            </button>
+            <button
+              onClick={() => onGoPeer('points')}
+              className="cursor-pointer rounded-xl border border-emerald-300 bg-white px-3.5 py-2 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-50"
+            >
+              79 组考点速查
+            </button>
+          </div>
         </div>
       </section>
 
