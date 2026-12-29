@@ -58,8 +58,8 @@ export const TeacherFocus: React.FC<TeacherFocusProps> = ({
     () => ALL_PAPERS.find((p) => p.id === 'audio-focus-a') ?? ALL_PAPERS[0],
     []
   );
-  const teacherFullPaper = useMemo(
-    () => ALL_PAPERS.find((p) => p.id === 'teacher-full') ?? ALL_PAPERS[0],
+  const sweepPaperC = useMemo(
+    () => ALL_PAPERS.find((p) => p.id === 'teacher-sweep-c') ?? ALL_PAPERS[0],
     []
   );
 
@@ -329,11 +329,11 @@ export const TeacherFocus: React.FC<TeacherFocusProps> = ({
             </p>
             <div className="flex flex-wrap gap-2.5 pt-1">
               <button
-                onClick={() => onStartPaper(teacherFullPaper, 'practice')}
+                onClick={() => onStartPaper(sweepPaperC, 'practice')}
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#B91C1C] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#991B1B] sm:text-sm"
               >
                 <Flame className="h-4 w-4" />
-                全考点扫雷专项卷（{teacherFullPaper.questions.length} 题 · 背题模式）
+                全考点扫雷 C 卷（90 题 / 100 分 · 背题模式）
               </button>
               <button
                 onClick={() => onStartPaper(audioPaperA, 'exam')}

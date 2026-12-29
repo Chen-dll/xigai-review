@@ -1,15 +1,25 @@
 import { ExamPaper, Question } from '../types/exam';
 import { examAudioFocusA } from './examAudioFocusA';
 import { examAudioFocusB } from './examAudioFocusB';
-import { examTeacherFull } from './examTeacherFull';
+import {
+  EXTRA_POOL_QUESTIONS,
+  examTeacherSweepC,
+  examTeacherSweepD,
+} from './examTeacherFull';
 
+/** 全部 4 套固定试卷均严格遵循真实闭卷结构：单选 40×1 + 多选 10×2 + 判断 40×1 = 90 题 / 100 分 / 95 分钟 */
 export const ALL_PAPERS: ExamPaper[] = [
   examAudioFocusA,
   examAudioFocusB,
-  examTeacherFull,
+  examTeacherSweepC,
+  examTeacherSweepD,
 ];
 
-export const ALL_QUESTIONS: Question[] = ALL_PAPERS.flatMap((p) => p.questions);
+/** 总题库（4 套标准 90 题卷 = 360 题 + 20 题拓展池 = 380 题，供老师重点精准挂题与智能随机组卷使用） */
+export const ALL_QUESTIONS: Question[] = [
+  ...ALL_PAPERS.flatMap((p) => p.questions),
+  ...EXTRA_POOL_QUESTIONS,
+];
 
 export const QUESTION_MAP: Record<string, Question> = Object.fromEntries(
   ALL_QUESTIONS.map((q) => [q.id, q])

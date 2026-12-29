@@ -73,9 +73,9 @@ TEACHER_PAGE_NOTES.forEach((n, idx) => {
   }
 });
 
-console.log('2. 校验 3 套全真试卷共 360 题结构与动态满分...');
-assert.equal(ALL_PAPERS.length, 3, '应有 3 套固定试卷（A/B 两套标准 90 题模拟卷 + 1 套 180 题全考点扫雷卷）');
-assert.equal(ALL_QUESTIONS.length, 360, '总题库应为 360 题');
+console.log('2. 校验 4 套全真标准试卷（每套严格 90 题 / 100 分）+ 拓展题库池共 380 题...');
+assert.equal(ALL_PAPERS.length, 4, '应有 4 套全真标准试卷（押题 A/B 卷 + 扫雷 C/D 卷）');
+assert.equal(ALL_QUESTIONS.length, 380, '总题库应为 380 题（4 套 90 题卷 = 360 题 + 20 题拓展池）');
 
 const seenIds = new Set<string>();
 for (const paper of ALL_PAPERS) {
@@ -83,18 +83,19 @@ for (const paper of ALL_PAPERS) {
   const multis = paper.questions.filter((q) => q.type === 'multi');
   const judges = paper.questions.filter((q) => q.type === 'judge');
 
-  const isFullSweep = paper.id === 'teacher-full';
-  if (isFullSweep) {
-    assert.equal(paper.questions.length, 180, `${paper.title} 应为 180 题`);
-    assert.equal(singles.length, 90, `${paper.title} 单选应为 90 题`);
-    assert.equal(multis.length, 30, `${paper.title} 多选应为 30 题`);
-    assert.equal(judges.length, 60, `${paper.title} 判断应为 60 题`);
-  } else {
-    assert.equal(paper.questions.length, 90, `${paper.title} 应为 90 题`);
-    assert.equal(singles.length, 40, `${paper.title} 单选应为 40 题`);
-    assert.equal(multis.length, 10, `${paper.title} 多选应为 10 题`);
-    assert.equal(judges.length, 40, `${paper.title} 判断应为 40 题`);
-  }
+  assert.equal(paper.durationMinutes, 95, `${paper.title} 考试时长应为 95 分钟`);
+  assert.equal(paper.questions.length, 90, `${paper.title} 应为 90 题`);
+  assert.equal(singles.length, 40, `${paper.title} 单选应为 40 题`);
+  assert.equal(multis.length, 10, `${paper.title} 多选应为 10 题`);
+  assert.equal(judges.length, 40, `${paper.title} 判断应为 40 题`);
+
+  // 确认题号顺序严格为 1-40 单选、41-50 多选、51-90 判断
+  paper.questions.forEach((q, idx) => {
+    assert.equal(q.number, idx + 1, `${paper.title} 题号不连续: ${q.id}`);
+    if (idx < 40) assert.equal(q.type, 'single', `${paper.title} 第 ${idx + 1} 题应为单选`);
+    else if (idx < 50) assert.equal(q.type, 'multi', `${paper.title} 第 ${idx + 1} 题应为多选`);
+    else assert.equal(q.type, 'judge', `${paper.title} 第 ${idx + 1} 题应为判断`);
+  });
 
   // 确认每套卷均包含老师特别提醒的“4选4全选题”
   assert.ok(
@@ -170,4 +171,4 @@ assert.equal(rnd.questions.filter((q) => q.type === 'single').length, 40);
 assert.equal(rnd.questions.filter((q) => q.type === 'multi').length, 10);
 assert.equal(rnd.questions.filter((q) => q.type === 'judge').length, 40);
 
-console.log('✅ 全部校验通过！3 套卷共 360 题（A/B 全真模拟卷 + 180 题老师全考点扫雷卷）+ 56 核心考点 + 74 条老师逐页重点（每条 ≥ 3 精准题）100% 达标。');
+console.log('✅ 全部校验通过！4 套全真标准 90 题卷（押题 A/B + 扫雷 C/D）+ 20 题拓展池 = 380 题 + 56 核心考点 + 74 条老师逐页重点 100% 达标。');

@@ -129,7 +129,7 @@ export default function App() {
                 习概期末复习系统
               </div>
               <div className="hidden text-[11px] text-[#78716C] lg:block">
-                {ALL_PAPERS.length} 套全真卷 {ALL_QUESTIONS.length} 题 · {KNOWLEDGE_POINTS.length} 考点 · 4段原声+2026补充
+                {ALL_PAPERS.length} 套标准 90 题卷（题库 {ALL_QUESTIONS.length} 题）· {KNOWLEDGE_POINTS.length} 考点 · 4段原声+2026补充
               </div>
               <div className="truncate text-[10px] text-[#78716C] md:hidden">
                 1月7日闭卷 · 科目涂 0 · 手机速记刷题
@@ -240,6 +240,8 @@ export default function App() {
             onToggleKnowledgeMastered={toggleKnowledgeMastered}
             onFinishExam={recordAttempt}
             onRecordPracticeWrong={recordSingleWrong}
+            onSwitchPaper={startPaper}
+            onSwitchRandom={startRandom}
             onExit={() => setPage('dashboard')}
             onJumpToKnowledge={(kpId) => jumpToKnowledge(kpId, 'exam')}
           />

@@ -17,7 +17,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
-import { gradeExam, isAnswerCorrect } from '../data';
+import { ALL_PAPERS, gradeExam, isAnswerCorrect } from '../data';
 import { CHAPTERS, KNOWLEDGE_POINTS } from '../data/knowledgeBase';
 import { ExamAttempt, ExamPaper, Question } from '../types/exam';
 import { HighlightClozeText, HighlightTipText } from './HighlightText';
@@ -32,6 +32,8 @@ interface ExamWorkspaceProps {
   onToggleKnowledgeMastered: (kpId: number) => void;
   onFinishExam: (attempt: ExamAttempt, wrongEntries: { qid: string; ans: string[] }[]) => void;
   onRecordPracticeWrong: (qid: string, ans: string[]) => void;
+  onSwitchPaper: (paper: ExamPaper, mode: 'exam' | 'practice') => void;
+  onSwitchRandom: (mode: 'exam' | 'practice') => void;
   onExit: () => void;
   onJumpToKnowledge: (kpId: number) => void;
 }
@@ -46,6 +48,8 @@ export const ExamWorkspace: React.FC<ExamWorkspaceProps> = ({
   onToggleKnowledgeMastered,
   onFinishExam,
   onRecordPracticeWrong,
+  onSwitchPaper,
+  onSwitchRandom,
   onExit,
   onJumpToKnowledge,
 }) => {
@@ -263,8 +267,89 @@ export const ExamWorkspace: React.FC<ExamWorkspaceProps> = ({
     </div>
   );
 
+  const handleRequestSwitchPaper = (targetPaper: ExamPaper, targetMode: 'exam' | 'practice') => {
+    if (targetPaper.id === paper.id && targetMode === mode) return;
+    if (!submitted && answeredCount > 0) {
+      const ok = window.confirm('当前试卷已有作答记录且未交卷，确认切换试卷/模式吗？');
+      if (!ok) return;
+    }
+    onSwitchPaper(targetPaper, targetMode);
+  };
+
+  const handleRequestSwitchRandom = () => {
+    if (!submitted && answeredCount > 0) {
+      const ok = window.confirm('当前试卷已有作答记录且未交卷，确认重新随机抽一套 90 题模拟卷吗？');
+      if (!ok) return;
+    }
+    onSwitchRandom(mode);
+  };
+
+  const shortPaperName = (p: ExamPaper) => {
+    if (p.id === 'audio-focus-a') return '押题 A 卷';
+    if (p.id === 'audio-focus-b') return '押题 B 卷';
+    if (p.id === 'teacher-sweep-c') return '扫雷 C 卷';
+    if (p.id === 'teacher-sweep-d') return '扫雷 D 卷';
+    return p.badge;
+  };
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
+      {/* 全真标准套卷快捷切换栏（全部按真实期末 90 题 / 100 分结构） */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[#E7DFD3] bg-[#FFFDF9] px-3.5 py-2.5 shadow-xs">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="mr-1 text-xs font-semibold text-[#78716C]">切换标准卷(90题/100分):</span>
+          {ALL_PAPERS.map((p) => {
+            const active = paper.id === p.id;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => handleRequestSwitchPaper(p, mode)}
+                className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                  active
+                    ? 'bg-[#B91C1C] text-white shadow-2xs'
+                    : 'bg-[#F5F0E8] text-[#44403C] hover:bg-[#E7DFD3]'
+                }`}
+              >
+                {shortPaperName(p)}
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={handleRequestSwitchRandom}
+            className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+              paper.id.startsWith('random-')
+                ? 'bg-[#1E3A5F] text-white shadow-2xs'
+                : 'border border-dashed border-[#C9BFAF] bg-white text-[#1E3A5F] hover:bg-[#F5F0E8]'
+            }`}
+          >
+            随机抽 90 题
+          </button>
+        </div>
+
+        <div className="flex items-center gap-1 rounded-lg bg-[#F3EEE6] p-0.5 text-xs">
+          <button
+            type="button"
+            onClick={() => handleRequestSwitchPaper(paper, 'exam')}
+            className={`cursor-pointer rounded-md px-2.5 py-1 font-semibold transition ${
+              mode === 'exam' ? 'bg-white text-[#B91C1C] shadow-2xs' : 'text-[#57534E] hover:text-[#1F2329]'
+            }`}
+          >
+            全真考场
+          </button>
+          <button
+            type="button"
+            onClick={() => handleRequestSwitchPaper(paper, 'practice')}
+            className={`cursor-pointer rounded-md px-2.5 py-1 font-semibold transition ${
+              mode === 'practice' ? 'bg-white text-[#1E3A5F] shadow-2xs' : 'text-[#57534E] hover:text-[#1F2329]'
+            }`}
+          >
+            背题刷题
+          </button>
+        </div>
+      </div>
+
       {/* 顶部考场信息条 */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E7DFD3] bg-white px-4 py-3 shadow-xs">
         <div className="flex items-center gap-3">

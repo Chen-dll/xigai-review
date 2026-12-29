@@ -41,7 +41,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const bestScore =
     standardAttempts.length > 0 ? Math.max(...standardAttempts.map((a) => a.totalScore)) : null;
 
-  const teacherFullPaper = ALL_PAPERS.find((p) => p.id === 'teacher-full') ?? ALL_PAPERS[0];
+  const paperSweepC = ALL_PAPERS.find((p) => p.id === 'teacher-sweep-c') ?? ALL_PAPERS[0];
   const paperA = ALL_PAPERS.find((p) => p.id === 'audio-focus-a') ?? ALL_PAPERS[0];
 
   return (
@@ -53,15 +53,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <div className="inline-flex items-center gap-1.5 rounded-2xl bg-[#B91C1C]/10 px-3 py-1.5 text-xs font-semibold leading-snug text-[#991B1B] sm:rounded-full">
               <Sparkles className="h-3.5 w-3.5 shrink-0" />
               <span>
-                108 分钟老师原声 × 16 张课本红笔拍照 × 2023 版电子教材逐页核实 · {ALL_PAPERS.length} 套卷 {ALL_QUESTIONS.length} 题
+                108 分钟老师原声 × 16 张红笔拍照 × 2023 版电子教材逐页核实 · {ALL_PAPERS.length} 套标准 90 题全真卷（总题库 {ALL_QUESTIONS.length} 题）
               </span>
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-[#1F2329] sm:text-3xl">
               《习概》期末全真模拟与老师重点速记工作台
             </h1>
             <p className="text-sm leading-relaxed text-[#57534E]">
-              严格对照 <strong>2027年1月7日（8:30–10:05）</strong>闭卷结构（单选 40×1 + 多选 10×2 + 判断 40×1 = 90 题 / 100 分）。
-              老师明确说明全部考题源自 <strong>2023 版教材 + 课堂讲授（含二十届五中全会与 2026 全国党建工作会议补充）</strong>，重点集中于导论至第十二章「五位一体」与「四个全面」，第十三至十七章精选红笔勾画考点！
+              全部 <strong>{ALL_PAPERS.length} 套固定卷与随机卷</strong>均严格按 <strong>2027年1月7日（8:30–10:05）</strong>真实闭卷形式编排（单选 40×1 + 多选 10×2 + 判断 40×1 = <strong>90 题 / 100 分 / 95 分钟</strong>）。
+              重点覆盖导论至第十二章「五位一体」与「四个全面」，第十三至十七章精选红笔勾画及 2026 年最新必考补充！
             </p>
             <div className="flex flex-wrap gap-2.5 pt-1">
               <button
@@ -72,25 +72,25 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 进入「老师重点」逐页清单（{TEACHER_PAGE_NOTES.length}条）
               </button>
               <button
-                onClick={() => onStartPaper(teacherFullPaper, 'practice')}
+                onClick={() => onStartPaper(paperA, 'exam')}
                 className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#B91C1C]/35 bg-[#FEF2F2] px-4 py-2.5 text-sm font-semibold text-[#991B1B] transition hover:bg-[#FEE2E2]"
               >
-                <Flame className="h-4 w-4" />
-                刷全考点扫雷专项卷（{teacherFullPaper.questions.length} 题）
+                <ClipboardList className="h-4 w-4" />
+                考全真押题 A 卷（90题）
               </button>
               <button
-                onClick={() => onStartPaper(paperA, 'exam')}
+                onClick={() => onStartPaper(paperSweepC, 'practice')}
                 className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#1E3A5F]/25 bg-white px-4 py-2.5 text-sm font-semibold text-[#1E3A5F] transition hover:bg-[#1E3A5F]/5"
               >
-                <ClipboardList className="h-4 w-4" />
-                考原声押题 A 卷
+                <Flame className="h-4 w-4" />
+                刷全考点扫雷 C 卷（90题）
               </button>
               <button
                 onClick={() => onStartRandom('exam')}
                 className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#D6CCC2] bg-white px-4 py-2.5 text-sm font-semibold text-[#44403C] transition hover:bg-[#F5F0E8]"
               >
                 <Shuffle className="h-4 w-4" />
-                智能随机组卷
+                随机抽 90 题模拟
               </button>
             </div>
           </div>
@@ -124,7 +124,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 <p>• 必带 <strong>2B 铅笔 + 橡皮</strong>，严禁签字笔涂卡或电子设备；</p>
                 <p>• 科目栏首位必涂<strong>「0（习概）」</strong>；学号从<strong>左侧顶格</strong>写涂；</p>
                 <p>• 题号为<strong>竖排（1→30）</strong>勿横涂！判断<strong>正确涂 A、错误涂 B</strong>；</p>
-                <p>• 多选漏选/多选均 0 分且<strong>存在 4 选 4 全选题</strong>；开考 30 分钟后试卷与答题卡一并上交。</p>
+                <p>• 多选漏选/多选均 0 分且<strong>存在 4 选 4 全选题</strong>；开考 30 分钟后试卷与答题卡一并上交；</p>
+                <p>• <strong>智慧树视频进度刷满 ≥ 50%</strong> 即给满分 10 分平时分（未刷计 0 分）。</p>
               </div>
             </div>
           </div>
@@ -203,18 +204,18 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
       {/* 全真套卷库入口 */}
       <section className="space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-bold text-[#1F2329]">
-            全真套卷库（{ALL_PAPERS.length} 套完整卷 · 共 {ALL_QUESTIONS.length} 题）
+            全真标准套卷库（{ALL_PAPERS.length} 套 × 90 题 / 100 分 · 总题库 {ALL_QUESTIONS.length} 题）
           </h2>
-          <span className="text-xs text-[#78716C]">支持「考场计时」与「即时背题」双模式</span>
+          <span className="text-xs text-[#78716C]">每套均严格按 40单+10多+40判 编排 · 支持考场计时与背题模式</span>
         </div>
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2">
           {ALL_PAPERS.map((paper) => {
             const paperAttempts = store.attempts.filter((a) => a.paperId === paper.id);
             const paperBest =
               paperAttempts.length > 0 ? Math.max(...paperAttempts.map((a) => a.totalScore)) : null;
-            const isHighlight = paper.id === 'teacher-full' || paper.id === 'audio-focus-a';
+            const isHighlight = paper.id === 'audio-focus-a' || paper.id === 'teacher-sweep-c';
 
             return (
               <div
